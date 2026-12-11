@@ -1,0 +1,20 @@
+name: CodeQL
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '20 3 * * 1'
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@61cd654b0ac758aa1152c5dc14394473d3a4dce9 # v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@61cd654b0ac758aa1152c5dc14394473d3a4dce9 # v3

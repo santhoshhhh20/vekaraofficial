@@ -1,0 +1,27 @@
+name: Staging ZAP baseline
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+jobs:
+  baseline:
+    if: vars.STAGING_PREVIEW_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Assert staging-only target
+        env:
+          TARGET: ${{ vars.STAGING_PREVIEW_URL }}
+        run: |
+          node -e 'const u=new URL(process.env.TARGET); if(u.protocol!=="https:" || !/staging|preview/i.test(u.hostname)) process.exit(1)'
+      - name: ZAP passive baseline
+        uses: zaproxy/action-baseline@2b5fc7f98d837319798ab7f128ea50b7d40563b6 # v0.14.0
+        with:
+          target: ${{ vars.STAGING_PREVIEW_URL }}
+          allow_issue_writing: false
+          fail_action: true

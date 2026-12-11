@@ -1,0 +1,29 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+
+# Testing
+/coverage/
+/playwright-report/
+/test-results/
+
+# Local env files
+.env*
+!.env.example
+!.env.production.example
+/.mailpit/
+
+# Build output
+/build
+/dist
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

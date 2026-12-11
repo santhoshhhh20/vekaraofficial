@@ -1,0 +1,108 @@
+/**
+ * Centralized storefront UI copy for Vekara.
+ * All customer-facing copy is grouped here so regional translations (such as Tamil `ta`)
+ * can be added cleanly without hunting across components.
+ */
+export const storeCopy = {
+  locale: "en-IN",
+  brand: {
+    name: "Vekara",
+    estdBadge: "ESTD 2021",
+    showroomTagline: "Men's Multibrand Showroom · Udumalpet",
+  },
+  header: {
+    announcementDelivery: "Delivery across India",
+    announcementSecure: "GST invoice & Cashfree secure checkout",
+    announcementHelp: "Need help? Chat with us",
+    allCategories: "All Categories",
+    sizeAnalyser: "Size Analyser",
+    orders: "Orders",
+    login: "Login",
+    searchPlaceholder: "Search shirts, denim, dry-fit, sizes…",
+    searchShortcutHint: "Press / to search",
+  },
+  home: {
+    heroSecondaryCta: "Find my size",
+    heroValueProp: "Tailored multibrand menswear shipped across India with verified size matching.",
+    reviewsTitle: "Kind words, honestly earned.",
+    reviewsBadgeLink: "Read all reviews",
+    storyTeaserCta: "Read our story",
+  },
+  browse: {
+    sortLabel: "Sort by",
+    sortNewest: "Newest first",
+    sortPriceAsc: "Price: Low to high",
+    sortPriceDesc: "Price: High to low",
+    sortPopular: "Popularity",
+    clearAll: "Clear all",
+    applyFilters: "Apply filters",
+    openFilters: "Filters",
+    closeFilters: "Close filters",
+    quickAdd: "Quick add",
+    recentlyViewed: "Recently viewed",
+  },
+  product: {
+    taxNote: "Inclusive of all taxes (GST invoice included)",
+    selectSize: "Select size",
+    notSurePrompt: "Not sure? Find your size",
+    findMySize: "Find my size",
+    askWhatsapp: "Ask about this on WhatsApp",
+    addToBag: "Add to bag",
+    addingToBag: "Adding…",
+    addedToBag: "Added to bag",
+    deliveryCheckTitle: "Check delivery to your pincode",
+    deliveryPlaceholder: "6-digit pincode (e.g. 642126)",
+    deliveryCheckAction: "Check delivery",
+    returnPolicyLink: "Read our return policy",
+    completeTheLook: "Complete the look",
+    alsoBought: "Customers also bought",
+  },
+  cart: {
+    eyebrow: "Your selection",
+    title: "Your bag",
+    emptyTitle: "Your bag is empty",
+    emptyBody: "Find something crafted for comfort and daily wear.",
+    continueShopping: "Continue shopping",
+    checkoutCta: "Checkout",
+    saveForLater: "Save for later",
+    savedSectionTitle: "Saved for later",
+    moveToBag: "Move to bag",
+    couponDisclosure: "Have a coupon code?",
+    summaryHeading: "Order summary",
+    subtotal: "Items subtotal",
+    discount: "Coupon discount",
+    delivery: "Estimated delivery",
+    gstNote: "GST included for your invoice",
+    total: "Estimated total",
+  },
+  checkout: {
+    steps: ["Contact", "Address", "Payment", "Review"] as const,
+    whatsappOptInLabel: "Send order updates & dispatch tracking on WhatsApp (optional)",
+    cashfreeNotice: "Payments are processed securely by Cashfree. We never store your card details.",
+    helpLink: "Need help? Chat on WhatsApp",
+    summaryHeading: "Order summary",
+  },
+  success: {
+    confirmedTitle: "Order confirmed.",
+    pendingTitle: "Payment confirmation pending",
+    failedTitle: "Payment was not completed",
+    trackOrder: "Track your order",
+    whatsappSupport: "Message us on WhatsApp",
+    nextActionSizing: "Find your size for your next order",
+    nextActionContinue: "Continue shopping",
+    returnsNote: "Need an exchange or return? Request it directly under our",
+  },
+  footer: {
+    grievanceHeading: "Grievance Redressal (E-Commerce Rules, 2020)",
+    manageConsent: "Cookie & Analytics Preferences",
+  },
+  consent: {
+    title: "Analytics & privacy preferences",
+    description:
+      "We use essential cookies for your bag and checkout. With your permission, we also enable anonymized analytics to improve sizing accuracy and page speed. Personal form fields are always masked under the DPDP Act, 2023.",
+    accept: "Accept analytics",
+    decline: "Decline",
+  },
+} as const;
+
+export type StoreCopy = typeof storeCopy;

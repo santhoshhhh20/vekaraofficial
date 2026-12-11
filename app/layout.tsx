@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { AmbientPageBackground } from "@/components/ui/background-components";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Vekara | Men's Multibrand Showroom", template: "%s | Vekara" },
+  description: "Vekara Men's Multibrand Showroom, RM Towers, Dhali Road, Udumalpet, Tamil Nadu.",
+  openGraph: { title: "Vekara | Men's Multibrand Showroom", description: "Vekara Men's Multibrand Showroom, Udumalpet, Tamil Nadu.", images: ["/opengraph-image"] },
+  twitter: { card: "summary_large_image", images: ["/twitter-image"] },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://vekara.in"),
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en-IN">
+      <body className="min-h-screen bg-white text-brand-navy antialiased">
+        <AmbientPageBackground />
+        <div className="relative z-10 min-h-screen">{children}</div>
+      </body>
+    </html>
+  );
+}
