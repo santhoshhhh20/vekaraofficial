@@ -1,6 +1,6 @@
 # Vekara
 
-Production foundation for an Indian men's multibrand showroom. All prices are integer paise and checkout totals are server-calculated. The target deployment is Cloudflare → Railway Docker → Next.js, with Supabase and Railway Redis.
+Production foundation for an Indian men's multibrand showroom. All prices are integer paise and checkout totals are server-calculated. The existing deployment runbook targets Cloudflare → Railway Docker → Next.js, with Supabase and Railway Redis. A Cloudflare Workers Free migration is being assessed in [the Workers deployment assessment](docs/CLOUDFLARE-WORKERS.md); it has not passed runtime or security release gates.
 
 ## What to do next — in order
 

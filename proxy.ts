@@ -4,7 +4,9 @@ import { hasTrustedOriginHeader } from "@/lib/security/proxy-headers";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (process.env.NODE_ENV === "production") {
+  // The origin secret protects the separate Railway origin. A Worker is itself
+  // the public entry point, so it has no upstream origin to authenticate.
+  if (process.env.NODE_ENV === "production" && process.env.VEKARA_DEPLOYMENT_TARGET !== "cloudflare-workers") {
     const secret = process.env.CLOUDFLARE_ORIGIN_SECRET;
     if (!secret) return NextResponse.json({ ok: false, data: null, error: { code: "ORIGIN_NOT_CONFIGURED", message: "Origin access is not configured." } }, { status: 503 });
     if (!hasTrustedOriginHeader(request.headers, secret)) {
