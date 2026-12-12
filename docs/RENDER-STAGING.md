@@ -12,11 +12,13 @@ In [Render Settings](https://dashboard.render.com/web/srv-dcekn2nf3r2c73d1t4n0/s
 | Branch | `production-deployment` |
 | Root Directory | `frontend` |
 | Runtime | Node |
-| Build Command | `corepack enable && pnpm install --frozen-lockfile && pnpm build` |
+| Build Command | `corepack enable && pnpm install --frozen-lockfile && NODE_OPTIONS=--max-old-space-size=4096 pnpm build` |
 | Start Command | `corepack enable && pnpm exec next start -H 0.0.0.0 -p $PORT` |
 | Health Check Path | `/api/health/live` |
 
 The `frontend/.node-version` file pins Node 22.22.0. Render supplies `PORT` at runtime. Keep auto-deploy enabled for the application branch.
+
+The build-only `NODE_OPTIONS` setting gives Next.js type checking enough heap on Render's Hobby Starter build pipeline. It does not raise memory use for the running Free service.
 
 ## Environment
 
