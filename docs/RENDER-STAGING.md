@@ -19,6 +19,7 @@ In [Render Settings](https://dashboard.render.com/web/srv-dcekn2nf3r2c73d1t4n0/s
 The `frontend/.node-version` file pins Node 22.22.0. Render supplies `PORT` at runtime. Keep auto-deploy enabled for the application branch.
 
 The build-only `NODE_OPTIONS` setting gives Next.js type checking enough heap on Render's Hobby Starter build pipeline. It does not raise memory use for the running Free service.
+The app also limits Render static generation to two workers so the build stays within that pipeline's memory limit.
 
 ## Environment
 

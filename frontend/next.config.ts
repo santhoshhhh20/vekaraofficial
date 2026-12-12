@@ -13,6 +13,7 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  ...(process.env.VEKARA_DEPLOYMENT_TARGET === "render" ? { experimental: { cpus: 2 } } : {}),
   ...(process.env.NEXT_OUTPUT_STANDALONE === "true" ? { output: "standalone" as const } : {}),
   ...(process.env.REDIS_URL || process.env.NEXT_OUTPUT_STANDALONE === "true"
     ? {
