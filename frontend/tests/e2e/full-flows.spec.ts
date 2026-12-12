@@ -32,7 +32,7 @@ test.describe("Vekara full interactive flows and hidden routes", () => {
     await firstSimilar.click();
     await expect(page.getByRole("dialog", { name: similarName })).toBeVisible({ timeout: 15_000 });
 
-    await page.screenshot({ path: "docs/screens/quick-view-1440.png" });
+    await page.screenshot({ path: "../docs/screens/quick-view-1440.png" });
     await page.getByRole("button", { name: "Close product popup" }).click();
     await expect(page.getByRole("dialog", { name: similarName })).toBeHidden();
   });
@@ -49,7 +49,7 @@ test.describe("Vekara full interactive flows and hidden routes", () => {
 
     await expect(page.getByRole("heading", { name: "Brand recommendations" })).toBeVisible({ timeout: 15_000 });
     await expect(page.getByRole("heading", { name: "Suggested products in your size" })).toBeVisible();
-    await page.screenshot({ path: "docs/screens/size-finder-1440.png", fullPage: true });
+    await page.screenshot({ path: "../docs/screens/size-finder-1440.png", fullPage: true });
     const qvBtn = page.getByRole("button", { name: "Quick view" }).first();
     if (await qvBtn.isVisible()) {
       await qvBtn.click();
@@ -88,8 +88,8 @@ test.describe("Vekara full interactive flows and hidden routes", () => {
     }
 
     await page.goto("/login");
-    await page.screenshot({ path: "docs/screens/login-1440.png", fullPage: true });
+    await page.screenshot({ path: "../docs/screens/login-1440.png", fullPage: true });
     await page.goto("/orders");
-    await page.screenshot({ path: "docs/screens/orders-1440.png", fullPage: true });
+    await page.screenshot({ path: "../docs/screens/orders-1440.png", fullPage: true });
   });
 });

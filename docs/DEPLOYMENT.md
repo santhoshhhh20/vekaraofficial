@@ -2,11 +2,11 @@
 
 ## 1. Architecture overview
 
-Deploy the existing Next.js monolith as one Node 22 standalone Docker service on Railway, behind Cloudflare. Use Railway Redis for disposable shared cache and Supabase for PostgreSQL, Storage, Realtime, RPCs, and Edge Functions. Run payment reconciliation as a separate one-shot Railway cron service. See [architecture](ARCHITECTURE-PRODUCTION.md).
+This is the existing Node deployment path: deploy the Next.js app from `frontend/` as one Node 22 standalone Docker service on Railway, behind Cloudflare. Use Railway Redis for disposable shared cache and Supabase from `backend/supabase/` for PostgreSQL, Storage, Realtime, RPCs, and Edge Functions. Run payment reconciliation as a separate one-shot Railway cron service. See [architecture](ARCHITECTURE-PRODUCTION.md). The free Cloudflare Workers candidate is tracked separately in [CLOUDFLARE-WORKERS.md](CLOUDFLARE-WORKERS.md).
 
 ## 2. Prerequisites
 
-Use Node 22.12+, pnpm 11.25.0, Docker, the pinned Supabase CLI used by `package.json`, a Git checkout with history, and a reviewed `main` branch. The supplied workspace currently has no `.git`, and the local Docker daemon was unavailable during preparation. Restore a real checkout before CI/CD or release. Set up separate staging and production accounts/projects.
+Use Node 22.12+, pnpm 11.25.0, Docker, the pinned Supabase CLI used by `backend/package.json`, a Git checkout with history, and a reviewed `main` branch. The Docker daemon was unavailable during initial preparation. Set up separate staging and production accounts/projects. Commands below are run from the repository root unless stated otherwise.
 
 ## 3. Required external accounts
 
@@ -15,20 +15,20 @@ Create and secure Cloudflare, Railway, Supabase, Cashfree, Adaption Labs, SendGr
 ## 4. Local pre-deployment checks
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm lint
-pnpm typecheck
-pnpm test:unit
-pnpm build
-pnpm dlx supabase@3.4.0 start
-pnpm dlx supabase@3.4.0 db reset
-pnpm test:integration
-pnpm dlx supabase@3.4.0 db lint --fail-on warning
-pnpm dlx supabase@3.4.0 stop
-docker build --build-arg NEXT_PUBLIC_APP_URL=https://vekara.in --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" -t vekara:release .
+pnpm --dir frontend install --frozen-lockfile
+pnpm --dir frontend lint
+pnpm --dir frontend typecheck
+pnpm --dir frontend test:unit
+pnpm --dir frontend build
+pnpm --dir backend db:start
+pnpm --dir backend db:reset
+pnpm --dir backend test:db
+pnpm --dir backend db:lint
+pnpm --dir backend db:stop
+docker build --build-arg NEXT_PUBLIC_APP_URL=https://vekara.in --build-arg NEXT_PUBLIC_SUPABASE_URL="$NEXT_PUBLIC_SUPABASE_URL" --build-arg NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" -t vekara:release frontend
 ```
 
-Use staging credentials for Playwright/Cashfree sandbox tests. Pass `pnpm verify:production` only with production environment variables from the secret manager; it performs offline checks and prints variable names, never values. Do not run synthetic payment success as a substitute for Cashfree sandbox verification.
+Use staging credentials for Playwright/Cashfree sandbox tests. Pass `pnpm --dir frontend verify:production` only with production environment variables from the secret manager; it performs offline checks and prints variable names, never values. Do not run synthetic payment success as a substitute for Cashfree sandbox verification.
 
 ## 5. Supabase production setup
 
@@ -36,14 +36,14 @@ Create a separate project. Record project reference, region, API URL, publishabl
 
 ## 6. Database migration deployment
 
-Review `supabase/migrations/` in timestamp order, including `security definer` search paths, grants, RLS, constraints, indexes and cron jobs. Compare hosted migration history before pushing. On the intended project only:
+Review `backend/supabase/migrations/` in timestamp order, including `security definer` search paths, grants, RLS, constraints, indexes and cron jobs. Compare hosted migration history before pushing. On the intended project only:
 
 ```sh
-pnpm dlx supabase@3.4.0 login
-pnpm dlx supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_REF"
-pnpm dlx supabase@3.4.0 migration list --remote
-pnpm dlx supabase@3.4.0 db push --remote
-pnpm dlx supabase@3.4.0 migration list --remote
+pnpm --dir backend dlx supabase@3.4.0 login
+pnpm --dir backend dlx supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_REF"
+pnpm --dir backend dlx supabase@3.4.0 migration list --remote
+pnpm --dir backend dlx supabase@3.4.0 db push --remote
+pnpm --dir backend dlx supabase@3.4.0 migration list --remote
 ```
 
 The manual GitHub workflow `.github/workflows/deploy-supabase.yml` also pushes migrations using protected environment secrets; run it only after local and staging checks. Never repair production by editing tables directly. The prior security audit flags `20261209190000_restrict-profile-update-grants.sql` as unverified; prove it with the SQL tests before release.
@@ -57,7 +57,7 @@ Verify `product-images` and storage policies from migrations. Public reads must 
 Deploy `dispatch-outbox` to the same Supabase project after the DB migrations:
 
 ```sh
-pnpm dlx supabase@3.4.0 functions deploy dispatch-outbox
+pnpm --dir backend dlx supabase@3.4.0 functions deploy dispatch-outbox
 ```
 
 Configure `APP_ORIGIN=https://vekara.in` and `DISPATCH_SECRET` as Supabase Function secrets; set Railway `CRON_SECRET` to the same dispatch secret because the delivery route expects it. The function reads Supabase URL/service key from its environment. The migration `20261202124527_notifications_outbox_dispatcher.sql` schedules the function through pg_cron and requires Vault secrets `vekara_project_url` and `vekara_dispatch_secret`; provision those exactly as the migration comments require. Verify atomic claim, retry/backoff and one-minute schedule in staging. Do not send notifications from order transactions.
@@ -72,11 +72,11 @@ Provision Railway Redis in the production environment. Reference its private `RE
 
 ## 11. Next.js web service deployment
 
-Create `vekara-web` from this repository using the Dockerfile. It builds standalone output and runs `node server.js` as a non-root user. Set `PORT=3000` (or Railway's chosen port; the standalone server reads `process.env.PORT`), health path `/api/health/live`, and a production restart policy. The runtime image includes `.next/standalone`, `.next/static`, `public`, the cache handler, and the cron command. No Nginx or Cloudflare Worker runtime is needed. Deploy first to staging. Check `/api/health/live` and then `/api/health` through Cloudflare; the latter tests database without returning credentials.
+Create `vekara-web` from this repository using `frontend/Dockerfile` with `frontend/` as the build context. It builds standalone output and runs `node server.js` as a non-root user. Set `PORT=3000` (or Railway's chosen port; the standalone server reads `process.env.PORT`), health path `/api/health/live`, and a production restart policy. The runtime image includes `.next/standalone`, `.next/static`, `public`, the cache handler, and the cron command. No Nginx or Cloudflare Worker runtime is needed. Deploy first to staging. Check `/api/health/live` and then `/api/health` through Cloudflare; the latter tests database without returning credentials.
 
 ## 12. Environment variables
 
-Copy names and comments from [`.env.production.example`](../.env.production.example) into Railway variables. Supply secrets in Railway, never in Git. `NEXT_PUBLIC_*` values are embedded during `next build`: configure these before building each environment, then rebuild on change. The Dockerfile declares only safe public values as `ARG`, as Railway requires for build-time variables, and fails if the app URL or Supabase browser configuration is missing. `SUPABASE_URL`, server key, auth secret, Cashfree, Adaption, SendGrid/SMTP, Twilio, Google, Redis, Sentry, and cron values are server-side only. Set `NODE_ENV=production`, `NEXT_PUBLIC_APP_URL=https://vekara.in`, `TRUSTED_PROXY_HEADERS=true`, and a random 32+ character `CLOUDFLARE_ORIGIN_SECRET`. The origin secret must match Cloudflare's header rule. Run `pnpm verify:production` in a secret-bearing release environment before deploy. Never print the environment file or secrets in CI logs.
+Copy names and comments from [`.env.production.example`](../frontend/.env.production.example) into Railway variables. Supply secrets in Railway, never in Git. `NEXT_PUBLIC_*` values are embedded during `next build`: configure these before building each environment, then rebuild on change. The Dockerfile declares only safe public values as `ARG`, as Railway requires for build-time variables, and fails if the app URL or Supabase browser configuration is missing. `SUPABASE_URL`, server key, auth secret, Cashfree, Adaption, SendGrid/SMTP, Twilio, Google, Redis, Sentry, and cron values are server-side only. Set `NODE_ENV=production`, `NEXT_PUBLIC_APP_URL=https://vekara.in`, `TRUSTED_PROXY_HEADERS=true`, and a random 32+ character `CLOUDFLARE_ORIGIN_SECRET`. The origin secret must match Cloudflare's header rule. Run `pnpm --dir frontend verify:production` in a secret-bearing release environment before deploy. Never print the environment file or secrets in CI logs.
 
 ## 13. Payment reconciliation cron
 

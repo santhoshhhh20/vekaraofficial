@@ -22,30 +22,34 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm --dir frontend install --frozen-lockfile
       - name: Verify build and migrations locally
         run: |
-          pnpm lint
-          pnpm typecheck
-          pnpm test:unit
-          pnpm build
-          pnpm dlx supabase@3.4.0 start
-          pnpm dlx supabase@3.4.0 db reset
-          pnpm dlx supabase@3.4.0 test db
-          pnpm dlx supabase@3.4.0 stop
+          pnpm --dir frontend lint
+          pnpm --dir frontend typecheck
+          pnpm --dir frontend test:unit
+          pnpm --dir frontend build
+          pnpm --dir backend db:start
+          pnpm --dir backend db:reset
+          pnpm --dir backend test:db
+          pnpm --dir backend db:stop
       - name: Link target project
         run: pnpm dlx supabase@3.4.0 link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+        working-directory: backend
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       - name: Apply reviewed migrations
         run: pnpm dlx supabase@3.4.0 db push --remote
+        working-directory: backend
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       - name: Deploy notification dispatcher
         run: pnpm dlx supabase@3.4.0 functions deploy dispatch-outbox --project-ref "$SUPABASE_PROJECT_REF"
+        working-directory: backend
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}

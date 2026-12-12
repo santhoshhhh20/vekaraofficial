@@ -1,32 +1,36 @@
 # Dependencies
-/node_modules
-/.pnp
+**/node_modules
+**/.pnp
 .pnp.*
 
 # Next.js
-/.next/
-/out/
+**/.next/
+**/out/
+**/*.tsbuildinfo
 
 # Testing
-/coverage/
-/playwright-report/
-/test-results/
+**/coverage/
+**/playwright-report/
+**/test-results/
+/docs/screens/
+/docs/security/staging-catalog.json
 
 # Local env files
-.env*
-!.env.example
-!.env.production.example
-.dev.vars*
-/.mailpit/
+**/.env*
+!**/.env.example
+!**/.env.production.example
+**/.dev.vars*
+**/.mailpit/
+**/supabase/.temp/
 
 # Build output
-/build
-/dist
+**/build/
+**/dist/
 
 # OS/editor
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.vinext/
-.cloudflare/
+**/.vinext/
+**/.cloudflare/

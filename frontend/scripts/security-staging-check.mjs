@@ -29,7 +29,7 @@ try {
  for(const [name,sql]of Object.entries(queries))result[name]=(await client.query(sql)).rows;
  if(result.extensions.some(e=>e.extname==='pg_cron'))result.jobs=(await client.query('select jobname,schedule,active from cron.job')).rows;
  await client.query('ROLLBACK');
- fs.writeFileSync('docs/security/staging-catalog.json',JSON.stringify(result,null,2));
+ fs.writeFileSync('../docs/security/staging-catalog.json',JSON.stringify(result,null,2));
  console.log(JSON.stringify({tables:result.tables.length,rls_missing:result.tables.filter(t=>!t.rls).map(t=>`${t.schema}.${t.name}`),functions:result.functions.length,buckets:result.buckets.length}));
 }catch(e){console.error(`Staging read-only check failed (${e.code || e.name}); connection details suppressed.`);process.exitCode=1;}
 finally{await client.end();}

@@ -1,0 +1,13 @@
+{
+  "name": "@vekara/backend",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "db:start": "pnpm dlx supabase@3.4.0 start",
+    "db:reset": "pnpm dlx supabase@3.4.0 db reset",
+    "db:seed": "pnpm dlx supabase@3.4.0 db reset",
+    "db:stop": "pnpm dlx supabase@3.4.0 stop",
+    "db:lint": "pnpm dlx supabase@3.4.0 db lint --fail-on warning",
+    "test:db": "pnpm dlx supabase@3.4.0 test db"
+  }
+}
