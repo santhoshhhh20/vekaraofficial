@@ -33,8 +33,24 @@ export function OrderTrackingLive({ initialOrder }: { initialOrder: Order }) {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
+    let active = true;
+    const refreshOrder = async () => {
+      if (document.visibilityState !== "visible" || !navigator.onLine) return;
+      try {
+        const response = await fetch(`/api/orders/${initialOrder.id}`, { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json() as { ok: boolean; data?: Order };
+        if (active && result.ok && result.data?.id === initialOrder.id) setOrder(result.data);
+      } catch {
+        // Keep the last confirmed order state until the next refresh.
+      }
+    };
+    const refreshInterval = window.setInterval(() => { void refreshOrder(); }, 10_000);
+    const onVisibilityChange = () => { if (document.visibilityState === "visible") void refreshOrder(); };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    let stopRealtime: (() => void) | undefined;
     try {
-      return startRealtimeSubscription(
+      stopRealtime = startRealtimeSubscription(
         `order_tracking:${initialOrder.id}`,
         (channel) =>
           channel
@@ -53,8 +69,14 @@ export function OrderTrackingLive({ initialOrder }: { initialOrder: Order }) {
         { authScope: "user" },
       );
     } catch {
-      return undefined;
+      // The authenticated API refresh remains available without Realtime.
     }
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      stopRealtime?.();
+    };
   }, [initialOrder.id]);
 
   const shipment = order.shipments[0];

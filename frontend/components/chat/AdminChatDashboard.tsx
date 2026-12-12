@@ -62,8 +62,14 @@ export function AdminChatDashboard({
   }, []);
 
   useEffect(() => {
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible" && navigator.onLine) void refreshSnapshot();
+    };
+    const refreshInterval = window.setInterval(refreshWhenVisible, 15_000);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    let stopRealtime: (() => void) | undefined;
     try {
-      return startRealtimeSubscription(
+      stopRealtime = startRealtimeSubscription(
         "admin-chat-sessions",
         (channel) =>
           channel.on(
@@ -76,8 +82,13 @@ export function AdminChatDashboard({
         { authScope: "admin" },
       );
     } catch {
-      return undefined;
+      // The authenticated snapshot refresh remains available without Realtime.
     }
+    return () => {
+      window.clearInterval(refreshInterval);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+      stopRealtime?.();
+    };
   }, [refreshSnapshot]);
 
   function resetForm() {

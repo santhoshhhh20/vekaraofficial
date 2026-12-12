@@ -44,4 +44,12 @@ Wait for Render to report **Live**, then check `/`, `/shop/all`, and `/api/healt
 
 Render Free spins down after inactivity; the first request after that can take about a minute. The service's filesystem is ephemeral, so persistent data lives in Supabase. Migrations must be applied to the demo Supabase project separately, following the database release procedure.
 
+## Feature readiness on the free staging service
+
+- Catalog pages, product details, and public health checks are available. Public catalog changes use Supabase Realtime where the demo database publication and policies permit it.
+- Account creation, login, password reset, admin pages, cart changes, checkout, orders, and the AI chatbot are intentionally blocked by `VEKARA_DEMO_MODE=1`. The existing Render service is not an end-to-end test environment for those flows.
+- Authenticated order tracking and the admin chat dashboard refresh their data every 10 and 15 seconds respectively when the tab is visible and online. This is a fallback for the current `/api/realtime/token` endpoint, which returns `enabled: false`; it is not a live Supabase subscription.
+- To test full user journeys, use a separate private test environment with a disposable Supabase project, a working email provider, and provider sandbox credentials. Never disable the demo guard on this public service just to run a test. Use test identities and test payments only.
+- Before considering a commercial launch, complete `docs/PRODUCTION_CHECKLIST.md`, including the open admin MFA finding, database migration/RLS checks, provider callback tests, outbox delivery, backup and restore, and a separate production hosting plan. Render Free is a staging choice and is not a production sign-off.
+
 The [Render Free plan](https://render.com/docs/free), [Next.js deployment guide](https://render.com/docs/deploy-nextjs-app), [monorepo guide](https://render.com/docs/monorepo-support), and [health check guide](https://render.com/docs/health-checks) describe the platform behavior.
