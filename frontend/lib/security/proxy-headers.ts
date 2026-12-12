@@ -34,7 +34,7 @@ export function hasTrustedOriginHeader(headers: Headers, originSecret?: string):
 }
 
 export function requiresTrustedOriginHeader(nodeEnv?: string, deploymentTarget?: string, vercel?: string): boolean {
-  return nodeEnv === "production" && deploymentTarget !== "cloudflare-workers" && vercel !== "1";
+  return nodeEnv === "production" && !["cloudflare-workers", "render"].includes(deploymentTarget ?? "") && vercel !== "1";
 }
 
 export function parseAllowedOrigins(primaryAppUrl: string, additionalOriginsCsv?: string): string[] {

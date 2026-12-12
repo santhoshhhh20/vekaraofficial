@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
+import { isStagingDemo } from "@/lib/demo-mode";
 export default function robots(): MetadataRoute.Robots {
-  if (process.env.VERCEL === "1") {
+  if (isStagingDemo(process.env.VERCEL, process.env.VEKARA_DEMO_MODE)) {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://vekara.in";

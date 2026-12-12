@@ -12,6 +12,7 @@ describe("load balancer trusted proxy headers & canonical origins", () => {
   it("requires the origin secret only for the separate production origin", () => {
     expect(requiresTrustedOriginHeader("production")).toBe(true);
     expect(requiresTrustedOriginHeader("production", "cloudflare-workers")).toBe(false);
+    expect(requiresTrustedOriginHeader("production", "render")).toBe(false);
     expect(requiresTrustedOriginHeader("production", undefined, "1")).toBe(false);
     expect(requiresTrustedOriginHeader("development")).toBe(false);
   });

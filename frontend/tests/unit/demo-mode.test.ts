@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { blocksDemoAccount, blocksDemoPurchase, isDemoEmptyCartRead, isDemoGuestWishlistRead, isVercelDemo } from "@/lib/demo-mode";
+import { blocksDemoAccount, blocksDemoApiMutation, blocksDemoPurchase, isDemoEmptyCartRead, isDemoGuestWishlistRead, isStagingDemo } from "@/lib/demo-mode";
 
-describe("Vercel demo purchase guard", () => {
-  it("activates only on Vercel", () => {
-    expect(isVercelDemo("1")).toBe(true);
-    expect(isVercelDemo(undefined)).toBe(false);
+describe("staging demo purchase guard", () => {
+  it("activates on Vercel and explicitly configured Render staging", () => {
+    expect(isStagingDemo("1")).toBe(true);
+    expect(isStagingDemo(undefined, "1")).toBe(true);
+    expect(isStagingDemo(undefined, "0")).toBe(false);
+    expect(isStagingDemo(undefined)).toBe(false);
   });
 
   it("blocks checkout, payments, webhooks, and order changes", () => {
@@ -34,5 +36,13 @@ describe("Vercel demo purchase guard", () => {
     }
     expect(blocksDemoAccount("/shop")).toBe(false);
     expect(blocksDemoAccount("/administer")).toBe(false);
+  });
+
+  it("blocks every API mutation, including internal and webhook endpoints", () => {
+    for (const path of ["/api/products/views", "/api/reviews", "/api/internal/notifications/deliver", "/api/webhooks/twilio/status"]) {
+      expect(blocksDemoApiMutation(path, "POST")).toBe(true);
+    }
+    expect(blocksDemoApiMutation("/api/products", "GET")).toBe(false);
+    expect(blocksDemoApiMutation("/shop", "POST")).toBe(false);
   });
 });

@@ -1,6 +1,10 @@
-/** Vercel Hobby hosts a noncommercial preview of VEKARA. */
-export function isVercelDemo(vercel?: string): boolean {
-  return vercel === "1";
+/** Public staging sites are browse-only, regardless of host. */
+export function isStagingDemo(vercel?: string, demoMode?: string): boolean {
+  return vercel === "1" || demoMode === "1";
+}
+
+export function blocksDemoApiMutation(pathname: string, method: string): boolean {
+  return pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase());
 }
 
 export function blocksDemoPurchase(pathname: string, method: string): boolean {

@@ -1,26 +1,26 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
 import { hasTrustedOriginHeader, requiresTrustedOriginHeader } from "@/lib/security/proxy-headers";
-import { blocksDemoAccount, blocksDemoPurchase, isDemoEmptyCartRead, isDemoGuestWishlistRead, isVercelDemo } from "@/lib/demo-mode";
+import { blocksDemoAccount, blocksDemoApiMutation, blocksDemoPurchase, isDemoEmptyCartRead, isDemoGuestWishlistRead, isStagingDemo } from "@/lib/demo-mode";
 import { apiError, apiSuccess } from "@/lib/api";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (isVercelDemo(process.env.VERCEL)) {
+  if (isStagingDemo(process.env.VERCEL, process.env.VEKARA_DEMO_MODE)) {
     if (isDemoEmptyCartRead(path, request.method)) return apiSuccess({ items: [], subtotal_paise: 0 });
     if (isDemoGuestWishlistRead(path, request.method)) return apiSuccess({ authenticated: false, product_ids: [] });
-    if (blocksDemoPurchase(path, request.method) || blocksDemoAccount(path)) {
+    if (blocksDemoPurchase(path, request.method) || blocksDemoAccount(path) || blocksDemoApiMutation(path, request.method)) {
       if (!path.startsWith("/api/")) return NextResponse.redirect(new URL("/demo", request.url));
       return apiError("DEMO_ACTION_DISABLED", "Accounts and purchases are unavailable in this demo.", 503);
     }
   }
-  // The origin secret protects the separate Railway origin. Workers and Vercel
-  // receive public requests directly and have no upstream origin to authenticate.
+  // The origin secret protects the separate Railway origin. Public staging
+  // services and Workers receive requests directly.
   if (requiresTrustedOriginHeader(process.env.NODE_ENV, process.env.VEKARA_DEPLOYMENT_TARGET, process.env.VERCEL)) {
     const secret = process.env.CLOUDFLARE_ORIGIN_SECRET;
-    if (!secret) return NextResponse.json({ ok: false, data: null, error: { code: "ORIGIN_NOT_CONFIGURED", message: "Origin access is not configured." } }, { status: 503 });
+    if (!secret) return apiError("ORIGIN_NOT_CONFIGURED", "Origin access is not configured.", 503);
     if (!hasTrustedOriginHeader(request.headers, secret)) {
-      return NextResponse.json({ ok: false, data: null, error: { code: "ORIGIN_FORBIDDEN", message: "Origin access is forbidden." } }, { status: 403 });
+      return apiError("ORIGIN_FORBIDDEN", "Origin access is forbidden.", 403);
     }
   }
   // Redirects use the configured site origin; forwarded host/proto may be
