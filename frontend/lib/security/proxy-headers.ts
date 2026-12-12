@@ -6,10 +6,13 @@ const SAFE_HOST_PATTERN = /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/;
  * (CF-Connecting-IP, X-Forwarded-For) when explicitly trusted behind a
  * configured load balancer or reverse proxy.
  */
-export function extractClientIp(headers: Headers, trustForwarded = false, originSecret?: string): string {
+export function extractClientIp(headers: Headers, trustForwarded = false, originSecret?: string, onVercel = false): string {
   // A direct request to Railway can supply every forwarded header.
-  const trusted = trustForwarded && hasTrustedOriginHeader(headers, originSecret);
-  const candidates = trusted
+  // Vercel overwrites X-Forwarded-For before invoking the application.
+  const trustedRailwayProxy = trustForwarded && hasTrustedOriginHeader(headers, originSecret);
+  const candidates = onVercel
+    ? [headers.get("x-forwarded-for")?.split(",")[0]]
+    : trustedRailwayProxy
     ? [
         headers.get("cf-connecting-ip"),
         headers.get("x-real-ip"),
@@ -28,6 +31,10 @@ export function extractClientIp(headers: Headers, trustForwarded = false, origin
 
 export function hasTrustedOriginHeader(headers: Headers, originSecret?: string): boolean {
   return Boolean(originSecret) && headers.get("x-vekara-origin-secret") === originSecret;
+}
+
+export function requiresTrustedOriginHeader(nodeEnv?: string, deploymentTarget?: string, vercel?: string): boolean {
+  return nodeEnv === "production" && deploymentTarget !== "cloudflare-workers" && vercel !== "1";
 }
 
 export function parseAllowedOrigins(primaryAppUrl: string, additionalOriginsCsv?: string): string[] {

@@ -60,6 +60,6 @@ pnpm db:lint
 
 ## Deployment status
 
-The Cloudflare Workers Free build is an **experimental candidate**, not a live release. See the [Workers assessment](docs/CLOUDFLARE-WORKERS.md) for the tested routes, free tier limits, and remaining work. The earlier [Railway deployment runbook](docs/DEPLOYMENT.md) describes the existing Node deployment path; its commands predate this folder split and must be run from the relevant `frontend/` or `backend/` directory.
+The [Vercel deployment guide](docs/VERCEL-DEMO.md) describes a noncommercial, browse-only demo with accounts, checkout, and payments disabled. The Cloudflare Workers Free build remains an **experimental candidate**, not a live release; see the [Workers assessment](docs/CLOUDFLARE-WORKERS.md). The earlier [Railway deployment runbook](docs/DEPLOYMENT.md) describes the Node deployment path.
 
 Do not enable live payments until the [security findings](docs/security/audit-report.md), provider sandbox checks, and [production checklist](docs/PRODUCTION_CHECKLIST.md) are closed. Apply hosted database changes only through reviewed migrations.

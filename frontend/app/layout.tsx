@@ -15,7 +15,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-IN">
       <body className="min-h-screen bg-white text-brand-navy antialiased">
         <AmbientPageBackground />
-        <div className="relative z-10 min-h-screen">{children}</div>
+        <div className="relative z-10 min-h-screen">
+          {process.env.VERCEL === "1" && (
+            <div role="status" className="bg-brand-navy px-4 py-2 text-center text-sm font-semibold text-white">
+              Noncommercial preview · Accounts, checkout, and payments are unavailable
+            </div>
+          )}
+          {children}
+        </div>
       </body>
     </html>
   );

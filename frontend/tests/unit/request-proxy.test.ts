@@ -4,10 +4,18 @@ import {
   hasTrustedOriginHeader,
   isAllowedRequestOrigin,
   parseAllowedOrigins,
+  requiresTrustedOriginHeader,
   resolveCanonicalRequestUrl,
 } from "@/lib/security/proxy-headers";
 
 describe("load balancer trusted proxy headers & canonical origins", () => {
+  it("requires the origin secret only for the separate production origin", () => {
+    expect(requiresTrustedOriginHeader("production")).toBe(true);
+    expect(requiresTrustedOriginHeader("production", "cloudflare-workers")).toBe(false);
+    expect(requiresTrustedOriginHeader("production", undefined, "1")).toBe(false);
+    expect(requiresTrustedOriginHeader("development")).toBe(false);
+  });
+
   it("extracts real IP securely based on trustForwarded mode", () => {
     const headers = new Headers({
       "cf-connecting-ip": "203.0.113.9",
@@ -21,6 +29,8 @@ describe("load balancer trusted proxy headers & canonical origins", () => {
     // When behind a trusted LB/CDN, cf-connecting-ip -> x-real-ip -> first x-forwarded-for hop
     expect(extractClientIp(headers, true, "test-edge-secret")).toBe("203.0.113.9");
     expect(extractClientIp(headers, true, "wrong-secret")).toBe("unknown");
+    expect(extractClientIp(new Headers({ "x-forwarded-for": "192.0.2.44, 10.0.0.1" }), false, undefined, true)).toBe("192.0.2.44");
+    expect(extractClientIp(new Headers({ "x-forwarded-for": "invalid" }), false, undefined, true)).toBe("unknown");
     expect(hasTrustedOriginHeader(headers, "test-edge-secret")).toBe(true);
     expect(hasTrustedOriginHeader(headers, "wrong-secret")).toBe(false);
     expect(hasTrustedOriginHeader(headers)).toBe(false);

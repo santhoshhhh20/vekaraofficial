@@ -1,12 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth/session";
-import { hasTrustedOriginHeader } from "@/lib/security/proxy-headers";
+import { hasTrustedOriginHeader, requiresTrustedOriginHeader } from "@/lib/security/proxy-headers";
+import { blocksDemoAccount, blocksDemoPurchase, isVercelDemo } from "@/lib/demo-mode";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  // The origin secret protects the separate Railway origin. A Worker is itself
-  // the public entry point, so it has no upstream origin to authenticate.
-  if (process.env.NODE_ENV === "production" && process.env.VEKARA_DEPLOYMENT_TARGET !== "cloudflare-workers") {
+  if (isVercelDemo(process.env.VERCEL) && (blocksDemoPurchase(path, request.method) || blocksDemoAccount(path))) {
+    if (!path.startsWith("/api/")) return NextResponse.redirect(new URL("/demo", request.url));
+    return NextResponse.json(
+      { ok: false, data: null, error: { code: "DEMO_ACTION_DISABLED", message: "Accounts and purchases are unavailable in this demo." } },
+      { status: 503, headers: { "Cache-Control": "private, no-store" } },
+    );
+  }
+  // The origin secret protects the separate Railway origin. Workers and Vercel
+  // receive public requests directly and have no upstream origin to authenticate.
+  if (requiresTrustedOriginHeader(process.env.NODE_ENV, process.env.VEKARA_DEPLOYMENT_TARGET, process.env.VERCEL)) {
     const secret = process.env.CLOUDFLARE_ORIGIN_SECRET;
     if (!secret) return NextResponse.json({ ok: false, data: null, error: { code: "ORIGIN_NOT_CONFIGURED", message: "Origin access is not configured." } }, { status: 503 });
     if (!hasTrustedOriginHeader(request.headers, secret)) {

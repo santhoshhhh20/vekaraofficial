@@ -39,6 +39,6 @@ export async function isRateLimited(scope: string, keyParts: string[], windowSec
 }
 
 export function clientAddressKey(request: Request) {
-  const ip = extractClientIp(request.headers, env.TRUSTED_PROXY_HEADERS, env.CLOUDFLARE_ORIGIN_SECRET);
+  const ip = extractClientIp(request.headers, env.TRUSTED_PROXY_HEADERS, env.CLOUDFLARE_ORIGIN_SECRET, process.env.VERCEL === "1");
   return `ip:${ip}`;
 }
